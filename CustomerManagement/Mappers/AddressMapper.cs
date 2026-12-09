@@ -1,5 +1,6 @@
 ﻿using CustomerManagement.DTOs;
 using CustomerManagement.Models;
+using System.Diagnostics.CodeAnalysis;
 
 namespace CustomerManagement.Mappers
 {
@@ -7,6 +8,7 @@ namespace CustomerManagement.Mappers
     // a null source gives null, and a null list gives an empty list.
     public static class AddressMapper
     {
+        [return: NotNullIfNotNull(nameof(address))]
         public static AddressResponseDTO? ToResponseDTO(this Address? address)
         {
             if (address == null)
@@ -26,6 +28,7 @@ namespace CustomerManagement.Mappers
             };
         }
 
+        [return: NotNullIfNotNull(nameof(request))]
         public static Address? ToModel(this AddressRequestDTO? request)
         {
             if (request == null)
@@ -45,9 +48,9 @@ namespace CustomerManagement.Mappers
         }
 
         public static List<AddressResponseDTO> ToResponseDTOs(this IEnumerable<Address>? addresses) =>
-            addresses?.Select(address => address.ToResponseDTO()!).ToList() ?? new List<AddressResponseDTO>();
+            addresses?.Select(address => address.ToResponseDTO()).ToList() ?? new List<AddressResponseDTO>();
 
         public static List<Address> ToModels(this IEnumerable<AddressRequestDTO>? requests) =>
-            requests?.Select(request => request.ToModel()!).ToList() ?? new List<Address>();
+            requests?.Select(request => request.ToModel()).ToList() ?? new List<Address>();
     }
 }
