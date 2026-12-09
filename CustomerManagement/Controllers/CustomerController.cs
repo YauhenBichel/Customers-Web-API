@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using System.Net.Mime;
-using AutoMapper;
 using CustomerManagement.DTOs;
 using CustomerManagement.Mappers;
 using CustomerManagement.Models;
@@ -19,17 +18,14 @@ public class CustomerController : ControllerBase
     private readonly ILogger<CustomerController> logger;
     private readonly ICustomerService customerService;
     private readonly IAddressRequestValidator addressRequestValidator;
-    private readonly IMapper mapper;
 
     public CustomerController(ILogger<CustomerController> logger,
         ICustomerService customerService,
-        IAddressRequestValidator addressRequestValidator,
-        IMapper mapper)
+        IAddressRequestValidator addressRequestValidator)
     {
         this.logger = logger;
         this.customerService = customerService;
         this.addressRequestValidator = addressRequestValidator;
-        this.mapper = mapper;
     }
 
     [HttpGet]
@@ -38,7 +34,7 @@ public class CustomerController : ControllerBase
         IEnumerable<Customer> customers = customerService.GetAll(activeOnly);
 
         IEnumerable<CustomerResponseDTO> customerResponses =
-            customers.Select(customer => mapper.Map<CustomerResponseDTO>(customer));
+            customers.Select(customer => customer.ToResponseDTO()!);
 
         return Ok(customerResponses);
     }
@@ -52,7 +48,7 @@ public class CustomerController : ControllerBase
             return NotFound();
         }
 
-        CustomerResponseDTO customerResponse = mapper.Map<CustomerResponseDTO>(dbCustomer);
+        CustomerResponseDTO customerResponse = dbCustomer.ToResponseDTO()!;
 
         return Ok(customerResponse);
     }
@@ -69,10 +65,10 @@ public class CustomerController : ControllerBase
             return BadRequest("A customer has duplicated addresses");
         }
 
-        Customer customer = mapper.Map<Customer>(customerRequest);
+        Customer customer = customerRequest.ToModel()!;
         Customer dbCustomer = customerService.Create(customer);
 
-        CustomerResponseDTO customerResponse = mapper.Map<CustomerResponseDTO>(customer);
+        CustomerResponseDTO customerResponse = customer.ToResponseDTO()!;
 
         return CreatedAtAction(nameof(GetById), new { id = customerResponse.Id }, customerResponse);
     }
@@ -95,7 +91,7 @@ public class CustomerController : ControllerBase
             this.customerService.Update(customer);
 
 
-            CustomerResponseDTO customerResponse = mapper.Map<CustomerResponseDTO>(customer);
+            CustomerResponseDTO customerResponse = customer.ToResponseDTO()!;
 
             return Ok(customerResponse);
         }

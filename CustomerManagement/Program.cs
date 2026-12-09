@@ -39,7 +39,6 @@ internal class Program
         builder.Services.AddScoped<IAddressValidator, AddressValidator>();
         builder.Services.AddScoped<ICustomerValidator, CustomerValidator>();
         builder.Services.AddDbContext<CustomerMngmContext>(opt => opt.UseInMemoryDatabase(Constants.DATABASE_NAME));
-        builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
         builder.Services.AddResponseCaching();
 
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
