@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using System.Net.Mime;
-using AutoMapper;
 using CustomerManagement.DTOs;
 using CustomerManagement.Mappers;
 using CustomerManagement.Models;
@@ -17,15 +16,12 @@ namespace CustomerManagement.Controllers;
 public class AddressController : ControllerBase
 {
     private readonly ILogger<AddressController> logger;
-    private readonly IMapper mapper;
     private readonly IAddressService addressService;
 
     public AddressController(ILogger<AddressController> logger,
-        IMapper mapper,
         IAddressService addressService)
     {
         this.logger = logger;
-        this.mapper = mapper;
         this.addressService = addressService;
     }
 
@@ -38,7 +34,7 @@ public class AddressController : ControllerBase
         }
 
         List<AddressResponseDTO> addressResponseDTOs =
-            addresses.Select(address => mapper.Map<AddressResponseDTO>(address))
+            addresses.Select(address => address.ToResponseDTO()!)
             .ToList();
 
         return Ok(addressResponseDTOs);
@@ -53,7 +49,7 @@ public class AddressController : ControllerBase
             return NotFound();
         }
 
-        AddressResponseDTO addressResponse = mapper.Map<AddressResponseDTO>(dbAddress);
+        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO()!;
 
         return Ok(addressResponse);
     }
@@ -67,7 +63,7 @@ public class AddressController : ControllerBase
             return NotFound();
         }
 
-        AddressResponseDTO addressResponse = mapper.Map<AddressResponseDTO>(dbAddress);
+        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO()!;
 
         return Ok(addressResponse);
     }
@@ -75,10 +71,10 @@ public class AddressController : ControllerBase
     [HttpPost]
     public ActionResult<CustomerResponseDTO> Create(int customerId, AddressRequestDTO addressRequest)
     {
-        Address address = mapper.Map<Address>(addressRequest);
+        Address address = addressRequest.ToModel()!;
         Address dbAddress = addressService.Create(customerId, address);
 
-        AddressResponseDTO addressResponse = mapper.Map<AddressResponseDTO>(dbAddress);
+        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO()!;
 
         return CreatedAtAction(nameof(GetById), new { customerId = customerId, addressId = addressResponse.Id }, addressResponse);
     }
@@ -100,7 +96,7 @@ public class AddressController : ControllerBase
 
             this.addressService.UpdateMainAddress(customerId, address);
 
-            AddressResponseDTO addressResponse = mapper.Map<AddressResponseDTO>(address);
+            AddressResponseDTO addressResponse = address.ToResponseDTO()!;
 
             return Ok(addressResponse);
         }

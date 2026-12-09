@@ -1,20 +1,49 @@
-﻿using System;
-using AutoMapper;
-using CustomerManagement.DTOs;
+﻿using CustomerManagement.DTOs;
 using CustomerManagement.Models;
 
 namespace CustomerManagement.Mappers
 {
-	public class CustomerMapper : Profile
-	{
-		public CustomerMapper()
-		{
-            CreateMap<Customer, CustomerResponseDTO>()
-                .ForMember(dest => dest.Addresses, opt => opt.MapFrom(src => src.Addresses));
+    // Hand-written mapping; replaces the AutoMapper profile with the same behaviour:
+    // a null source gives null, and a null address list gives an empty list.
+    public static class CustomerMapper
+    {
+        public static CustomerResponseDTO? ToResponseDTO(this Customer? customer)
+        {
+            if (customer == null)
+            {
+                return null;
+            }
 
-            CreateMap<CustomerRequestDTO, Customer>()
-				.ForMember(dest => dest.Addresses, opt => opt.MapFrom(src => src.Addresses));
-			
+            return new CustomerResponseDTO
+            {
+                Id = customer.Id,
+                Title = customer.Title,
+                Forename = customer.Forename,
+                Surname = customer.Surname,
+                EmailAddress = customer.EmailAddress,
+                MobileNo = customer.MobileNo,
+                InActive = customer.InActive,
+                Addresses = customer.Addresses.ToResponseDTOs()
+            };
+        }
+
+        public static Customer? ToModel(this CustomerRequestDTO? request)
+        {
+            if (request == null)
+            {
+                return null;
+            }
+
+            return new Customer
+            {
+                Title = request.Title,
+                Forename = request.Forename,
+                Surname = request.Surname,
+                EmailAddress = request.EmailAddress,
+                MobileNo = request.MobileNo,
+                InActive = request.InActive,
+                Addresses = request.Addresses.ToModels()
+            };
         }
     }
 }
