@@ -34,7 +34,7 @@ public class CustomerController : ControllerBase
         IEnumerable<Customer> customers = customerService.GetAll(activeOnly);
 
         IEnumerable<CustomerResponseDTO> customerResponses =
-            customers.Select(customer => customer.ToResponseDTO()!);
+            customers.Select(customer => customer.ToResponseDTO());
 
         return Ok(customerResponses);
     }
@@ -48,7 +48,7 @@ public class CustomerController : ControllerBase
             return NotFound();
         }
 
-        CustomerResponseDTO customerResponse = dbCustomer.ToResponseDTO()!;
+        CustomerResponseDTO customerResponse = dbCustomer.ToResponseDTO();
 
         return Ok(customerResponse);
     }
@@ -65,10 +65,10 @@ public class CustomerController : ControllerBase
             return BadRequest("A customer has duplicated addresses");
         }
 
-        Customer customer = customerRequest.ToModel()!;
+        Customer customer = customerRequest.ToModel();
         Customer dbCustomer = customerService.Create(customer);
 
-        CustomerResponseDTO customerResponse = customer.ToResponseDTO()!;
+        CustomerResponseDTO customerResponse = customer.ToResponseDTO();
 
         return CreatedAtAction(nameof(GetById), new { id = customerResponse.Id }, customerResponse);
     }
@@ -91,7 +91,7 @@ public class CustomerController : ControllerBase
             this.customerService.Update(customer);
 
 
-            CustomerResponseDTO customerResponse = customer.ToResponseDTO()!;
+            CustomerResponseDTO customerResponse = customer.ToResponseDTO();
 
             return Ok(customerResponse);
         }

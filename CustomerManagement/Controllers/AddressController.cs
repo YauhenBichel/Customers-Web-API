@@ -34,7 +34,7 @@ public class AddressController : ControllerBase
         }
 
         List<AddressResponseDTO> addressResponseDTOs =
-            addresses.Select(address => address.ToResponseDTO()!)
+            addresses.Select(address => address.ToResponseDTO())
             .ToList();
 
         return Ok(addressResponseDTOs);
@@ -49,7 +49,7 @@ public class AddressController : ControllerBase
             return NotFound();
         }
 
-        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO()!;
+        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO();
 
         return Ok(addressResponse);
     }
@@ -63,7 +63,7 @@ public class AddressController : ControllerBase
             return NotFound();
         }
 
-        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO()!;
+        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO();
 
         return Ok(addressResponse);
     }
@@ -71,10 +71,10 @@ public class AddressController : ControllerBase
     [HttpPost]
     public ActionResult<CustomerResponseDTO> Create(int customerId, AddressRequestDTO addressRequest)
     {
-        Address address = addressRequest.ToModel()!;
+        Address address = addressRequest.ToModel();
         Address dbAddress = addressService.Create(customerId, address);
 
-        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO()!;
+        AddressResponseDTO addressResponse = dbAddress.ToResponseDTO();
 
         return CreatedAtAction(nameof(GetById), new { customerId = customerId, addressId = addressResponse.Id }, addressResponse);
     }
@@ -96,7 +96,7 @@ public class AddressController : ControllerBase
 
             this.addressService.UpdateMainAddress(customerId, address);
 
-            AddressResponseDTO addressResponse = address.ToResponseDTO()!;
+            AddressResponseDTO addressResponse = address.ToResponseDTO();
 
             return Ok(addressResponse);
         }
